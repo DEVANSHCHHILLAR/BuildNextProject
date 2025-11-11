@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>knoweldege check by DEVANSH CHHILLAR</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Load Chart.js for result analysis -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #111827; /* Default to Dark Background */
+            transition: background-color 0.3s;
+        }
+        .card {
+            box-shadow: 0 15px 30px -5px rgba(0, 0, 0, 0.4), 0 4px 6px -2px rgba(0, 0, 0, 0.2);
+            transition: background-color 0.3s, box-shadow 0.3s;
+        }
+        .timer-bar {
+            transition: width 1s linear;
+        }
+        .option-list {
+            max-height: 45vh;
+            overflow-y: auto;
+        }
+        .theme-element {
+            transition: background-color 0.3s, border-color 0.3s, color 0.3s;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4 sm:p-8">
+
+    <!-- Theme-toggled Main Container -->
+    <div id="app-container" class="w-full max-w-lg bg-gray-800 card rounded-2xl p-6 sm:p-8 border border-gray-700">
+
+        <!-- Header with Name and Theme Toggle -->
+        <header class="text-center mb-8 pb-4 border-b border-gray-700 relative theme-element" id="main-header">
+            <div class="absolute top-0 right-0 p-2">
+                <button id="theme-toggle" onclick="toggleTheme()" class="text-gray-400 hover:text-indigo-400 transition">
+                    <!-- Sun/Moon icon inserted by JavaScript -->
+                    <svg id="theme-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-7 h-7">
+                        <!-- Initial state (Dark Mode) shows Moon -->
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 12a9.75 9.75 0 0 1-9.75 9.75H8.25A2.25 2.25 0 0 0 6 23.25l-.105.014a2.25 2.25 0 0 1-1.488-.135A9.75 9.75 0 0 1 3 12a9.75 9.75 0 0 1 1.764-5.362 2.25 2.25 0 0 0 1.488-.135L6 6.75A2.25 2.25 0 0 0 8.25 4.5h3.75A9.75 9.75 0 0 1 21.75 12z" />
+                    </svg>
+                </button>
+            </div>
+            <h1 class="text-4xl font-extrabold text-white tracking-tight theme-element" id="header-title">knoweldege check</h1>
+            <p class="text-md text-indigo-400 font-semibold mt-1 theme-element" id="header-subtitle">by DEVANSH CHHILLAR</p>
+        </header>
+
+        <!-- 1. Settings View -->
+        <div id="settings-view" class="active">
+            <h2 class="text-2xl font-bold mb-6 text-gray-200 theme-element" id="settings-title">Set Up Your Challenge</h2>
+
+            <div class="mb-5">
+                <label for="category" class="block text-sm font-semibold text-gray-300 mb-2 theme-element">Select Category</label>
+                <!-- Dark Mode Input Style -->
+                <select id="category" class="mt-1 block w-full px-4 py-3 text-base bg-gray-700 text-gray-100 border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition duration-150 shadow-sm theme-element">
+                    <option value="all">All Categories</option>
+                    <option value="math">Mathematics</option>
+                    <option value="science">General Science</option>
+                    <option value="history">World History</option>
+                </select>
+            </div>
+
+            <div class="mb-8">
+                <label for="difficulty" class="block text-sm font-semibold text-gray-300 mb-2 theme-element">Select Difficulty</label>
+                <!-- Dark Mode Input Style -->
+                <select id="difficulty" class="mt-1 block w-full px-4 py-3 text-base bg-gray-700 text-gray-100 border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition duration-150 shadow-sm theme-element">
+                    <option value="all">All Levels</option>
+                    <option value="easy">Easy</option>
+                    <option value="medium">Medium</option>
+                    <option value="hard">Hard</option>
+                </select>
+            </div>
+
+            <button onclick="startQuiz()" class="w-full flex justify-center py-4 px-4 border border-transparent rounded-xl shadow-lg text-xl font-bold text-white bg-indigo-600 hover:bg-indigo-500 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-indigo-500/50 focus:ring-offset-gray-800 transition duration-300 ease-in-out transform hover:scale-[1.01]" id="start-quiz-btn">
+                Start Quiz
+            </button>
+        </div>
+
+        <!-- 2. Quiz View -->
+        <div id="quiz-view" class="hidden">
+            <div class="flex justify-between items-center mb-4">
+                <span id="question-counter" class="text-md font-bold text-indigo-400 bg-indigo-900/50 px-4 py-1.5 rounded-full shadow-md border border-indigo-700 theme-element"></span>
+                <span id="quiz-status" class="text-sm text-gray-400 theme-element"></span>
+            </div>
+
+            <!-- Timer Bar -->
+            <div class="mb-8">
+                <p class="text-sm text-gray-400 mb-2 flex justify-between theme-element">
+                    Time Left: <span id="time-display" class="font-extrabold text-white text-lg theme-element"></span>s
+                </p>
+                <!-- Darker track for timer bar -->
+                <div class="w-full bg-gray-700 rounded-full h-3.5 overflow-hidden theme-element" id="timer-track">
+                    <div id="timer-bar-fill" class="bg-red-500 h-3.5 rounded-full timer-bar shadow-inner"></div>
+                </div>
+            </div>
+
+            <!-- Question and Options -->
+            <!-- Prominent Question Display - Darker Indigo -->
+            <div id="question-box" class="bg-indigo-900 p-6 rounded-xl mb-7 shadow-xl border border-indigo-700 theme-element">
+                <p id="question-text" class="text-xl font-extrabold text-white theme-element"></p>
+            </div>
+
+            <div id="options-container" class="space-y-4 option-list">
+                <!-- Options will be dynamically inserted here -->
+            </div>
+
+            <!-- Navigation Button -->
+            <button id="next-button" onclick="handleAnswer(null)" class="w-full mt-10 py-4 px-4 border border-transparent rounded-xl text-xl font-bold text-white bg-gray-600 focus:outline-none transition duration-300 ease-in-out shadow-lg" disabled>
+                Next Question
+            </button>
+        </div>
+
+        <!-- 3. Results View -->
+        <div id="results-view" class="hidden text-center">
+            <h2 class="text-3xl font-extrabold text-green-400 mb-2 theme-element">🎉 Quiz Complete!</h2>
+            <p id="final-score-message" class="text-xl font-semibold text-gray-300 mb-6 theme-element">Excellent Work!</p>
+
+            <div class="grid grid-cols-2 gap-4 text-center mb-8">
+                <!-- Darker score boxes -->
+                <div class="bg-green-900/50 p-5 rounded-xl border-2 border-green-700 theme-element" id="correct-box">
+                    <p class="text-md text-green-300 font-semibold theme-element">Correct</p>
+                    <p id="correct-count" class="text-4xl font-extrabold text-green-400 mt-1 theme-element"></p>
+                </div>
+                <div class="bg-red-900/50 p-5 rounded-xl border-2 border-red-700 theme-element" id="incorrect-box">
+                    <p class="text-md text-red-300 font-semibold theme-element">Incorrect</p>
+                    <p id="incorrect-count" class="text-4xl font-extrabold text-red-400 mt-1 theme-element"></p>
+                </div>
+            </div>
+
+            <!-- Performance Chart -->
+            <div class="mb-8 p-4 bg-gray-900 rounded-xl border border-gray-700 shadow-xl theme-element" id="performance-chart-card">
+                <p class="text-lg font-bold text-gray-200 mb-3 theme-element">Overall Performance (%)</p>
+                <canvas id="performance-chart"></canvas>
+            </div>
+
+            <!-- Time Spent Chart -->
+            <div class="mb-8 p-4 bg-gray-900 rounded-xl border border-gray-700 shadow-xl theme-element" id="time-chart-card">
+                <p class="text-lg font-bold text-gray-200 mb-3 theme-element">Time Spent Per Question (s)</p>
+                <canvas id="time-chart"></canvas>
+            </div>
+
+            <button onclick="resetApp()" class="w-full py-4 px-4 border border-transparent rounded-xl text-xl font-bold text-white bg-indigo-600 hover:bg-indigo-500 transition duration-300 ease-in-out shadow-lg transform hover:scale-[1.01]">
+                Start New Quiz
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- QUIZ DATA (Unchanged) ---
+        const ALL_QUESTIONS = [
+            { id: 1, category: 'math', difficulty: 'easy', question: 'What is 8 multiplied by 7?', options: ['49', '56', '64', '54'], answer: '56' },
+            { id: 2, category: 'math', difficulty: 'medium', question: 'Solve for x: 3x + 5 = 20', options: ['5', '6', '7', '8'], answer: '5' },
+            { id: 3, category: 'math', difficulty: 'hard', question: 'What is the derivative of x²?', options: ['x', '2x', 'x²', '2'], answer: '2x' },
+            { id: 4, category: 'science', difficulty: 'easy', question: 'What is the chemical symbol for water?', options: ['O2', 'H2O', 'CO2', 'NaCl'], answer: 'H2O' },
+            { id: 5, category: 'science', difficulty: 'medium', question: 'Which planet is known as the "Red Planet"?', options: ['Jupiter', 'Venus', 'Mars', 'Mercury'], answer: 'Mars' },
+            { id: 6, category: 'science', difficulty: 'hard', question: 'What is the primary function of the mitochondria in a cell?', options: ['Protein synthesis', 'Waste removal', 'Energy production', 'Genetic storage'], answer: 'Energy production' },
+            { id: 7, category: 'history', difficulty: 'easy', question: 'Who was the first President of the United States?', options: ['Thomas Jefferson', 'John Adams', 'George Washington', 'Abraham Lincoln'], answer: 'George Washington' },
+            { id: 8, category: 'history', difficulty: 'medium', question: 'In what year did World War II end?', options: ['1944', '1945', '1946', '1950'], answer: '1945' },
+            { id: 9, category: 'history', difficulty: 'hard', question: 'The Magna Carta was signed in which year?', options: ['1215', '1492', '1066', '1307'], answer: '1215' },
+            { id: 10, category: 'math', difficulty: 'easy', question: 'What is the area of a circle with radius 1?', options: ['2π', 'π', '4π', '1'], answer: 'π' },
+        ];
+
+        // --- GLOBAL STATE ---
+        let filteredQuestions = [];
+        let currentQuestionIndex = 0;
+        let quizState = [];
+        let timerInterval;
+        let timeRemaining;
+        const TIME_PER_QUESTION = 15;
+        let currentTheme = 'dark'; // Initial theme state
+
+        // --- DOM ELEMENTS ---
+        const views = {
+            settings: document.getElementById('settings-view'),
+            quiz: document.getElementById('quiz-view'),
+            results: document.getElementById('results-view')
+        };
+        const categorySelect = document.getElementById('category');
+        const difficultySelect = document.getElementById('difficulty');
+        const questionCounter = document.getElementById('question-counter');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const nextButton = document.getElementById('next-button');
+        const timeDisplay = document.getElementById('time-display');
+        const timerBarFill = document.getElementById('timer-bar-fill');
+        const finalScoreMessage = document.getElementById('final-score-message');
+        const themeIcon = document.getElementById('theme-icon');
+        
+        // --- THEME MANAGEMENT ---
+        const themeMap = {
+            dark: {
+                bodyBg: '#111827',
+                containerBg: 'bg-gray-800', containerBorder: 'border-gray-700', containerText: 'text-gray-200',
+                headerText: 'text-white', headerBorder: 'border-gray-700', subtitleText: 'text-indigo-400',
+                inputBg: 'bg-gray-700', inputText: 'text-gray-100', inputBorder: 'border-gray-600',
+                questionBoxBg: 'bg-indigo-900', questionBoxBorder: 'border-indigo-700', questionText: 'text-white',
+                optionBg: 'bg-gray-700', optionText: 'text-gray-100', optionBorder: 'border-gray-600', optionHover: 'hover:bg-indigo-900',
+                scoreBoxBg: 'bg-gray-900/50', scoreBoxBorder: 'border-green-700', scoreTextColor: 'text-gray-300',
+                chartCardBg: 'bg-gray-900', chartCardBorder: 'border-gray-700',
+                chartText: '#d1d5db', chartGrid: '#374151'
+            },
+            light: {
+                bodyBg: '#f3f4f6',
+                containerBg: 'bg-white', containerBorder: 'border-gray-200', containerText: 'text-gray-700',
+                headerText: 'text-gray-900', headerBorder: 'border-indigo-100', subtitleText: 'text-indigo-600',
+                inputBg: 'bg-white', inputText: 'text-gray-900', inputBorder: 'border-gray-300',
+                questionBoxBg: 'bg-indigo-600', questionBoxBorder: 'border-indigo-500', questionText: 'text-white',
+                optionBg: 'bg-white', optionText: 'text-gray-800', optionBorder: 'border-gray-200', optionHover: 'hover:bg-indigo-100',
+                scoreBoxBg: 'bg-white', scoreBoxBorder: 'border-green-300', scoreTextColor: 'text-gray-600',
+                chartCardBg: 'bg-white', chartCardBorder: 'border-gray-200',
+                chartText: '#374151', chartGrid: '#e5e7eb'
+            }
+        };
+
+        function swapClasses(element, removeClasses, addClasses) {
+            if (!element) return;
+            removeClasses.split(' ').forEach(cls => element.classList.remove(cls));
+            addClasses.split(' ').forEach(cls => element.classList.add(cls));
+        }
+
+        function applyTheme(theme) {
+            const config = themeMap[theme];
+            const isDark = theme === 'dark';
+            
+            // 1. Body
+            document.body.style.backgroundColor = config.bodyBg;
+            
+            // 2. Main Container
+            swapClasses(document.getElementById('app-container'), 
+                'bg-gray-800 border-gray-700 bg-white border-gray-200', 
+                `${config.containerBg} ${config.containerBorder}`
+            );
+
+            // 3. Header
+            swapClasses(document.getElementById('main-header'), 
+                'border-gray-700 border-indigo-100', config.headerBorder
+            );
+            swapClasses(document.getElementById('header-title'), 
+                'text-white text-gray-900', config.headerText
+            );
+            swapClasses(document.getElementById('header-subtitle'), 
+                'text-indigo-400 text-indigo-600', config.subtitleText
+            );
+            swapClasses(themeIcon.parentElement, 
+                'text-gray-400 text-gray-700', isDark ? 'text-gray-400' : 'text-gray-700'
+            );
+
+
+            // 4. Settings View
+            swapClasses(document.getElementById('settings-title'), 'text-gray-200 text-gray-700', config.containerText);
+            
+            document.querySelectorAll('#settings-view label').forEach(label => {
+                swapClasses(label, 'text-gray-300 text-gray-700', isDark ? 'text-gray-300' : 'text-gray-700');
+            });
+            
+            document.querySelectorAll('#settings-view select').forEach(select => {
+                swapClasses(select, 
+                    'bg-gray-700 text-gray-100 border-gray-600 bg-white text-gray-900 border-gray-300',
+                    `${config.inputBg} ${config.inputText} ${config.inputBorder}`
+                );
+            });
+            
+            // 5. Quiz View
+            swapClasses(document.getElementById('question-counter'), 
+                'bg-indigo-900/50 border-indigo-700 bg-indigo-100 border-indigo-300', 
+                isDark ? 'bg-indigo-900/50 border-indigo-700' : 'bg-indigo-100 border-indigo-300'
+            );
+            swapClasses(document.getElementById('time-display'), 'text-white text-gray-900', isDark ? 'text-white' : 'text-gray-900');
+            swapClasses(document.getElementById('timer-track'), 'bg-gray-700 bg-gray-200', isDark ? 'bg-gray-700' : 'bg-gray-200');
+
+            // 6. Question Box
+            swapClasses(document.getElementById('question-box'), 
+                'bg-indigo-900 border-indigo-700 bg-indigo-600 border-indigo-500', 
+                `${config.questionBoxBg} ${config.questionBoxBorder}`
+            );
+            swapClasses(document.getElementById('question-text'), 'text-white', 'text-white'); // Always white on indigo/dark indigo
+
+            // 7. Results View
+            swapClasses(document.getElementById('final-score-message'), 'text-gray-300 text-gray-700', isDark ? 'text-gray-300' : 'text-gray-700');
+            swapClasses(document.getElementById('correct-box'), 'bg-green-900/50 border-green-700 bg-green-100 border-green-300', isDark ? 'bg-green-900/50 border-green-700' : 'bg-green-100 border-green-300');
+            swapClasses(document.getElementById('incorrect-box'), 'bg-red-900/50 border-red-700 bg-red-100 border-red-300', isDark ? 'bg-red-900/50 border-red-700' : 'bg-red-100 border-red-300');
+
+            document.querySelectorAll('#results-view p.theme-element').forEach(p => {
+                swapClasses(p, 'text-gray-200 text-gray-700', isDark ? 'text-gray-200' : 'text-gray-700');
+            });
+
+            // 8. Update Icon
+            themeIcon.innerHTML = isDark 
+                ? '<path stroke-linecap="round" stroke-linejoin="round" d="M21.75 12a9.75 9.75 0 0 1-9.75 9.75H8.25A2.25 2.25 0 0 0 6 23.25l-.105.014a2.25 2.25 0 0 1-1.488-.135A9.75 9.75 0 0 1 3 12a9.75 9.75 0 0 1 1.764-5.362 2.25 2.25 0 0 0 1.488-.135L6 6.75A2.25 2.25 0 0 0 8.25 4.5h3.75A9.75 9.75 0 0 1 21.75 12z" />' // Moon
+                : '<path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1.5M12 21v1.5M6.3 6.3l1.06 1.06M17.7 17.7l1.06 1.06M3 12h1.5M21 12h1.5M6.3 17.7l1.06-1.06M17.7 6.3l1.06-1.06M12 7.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9z" />'; // Sun
+
+            // 9. Re-render charts if results are visible
+            if (views.results.classList.contains('hidden') === false) {
+                const correctCount = quizState.filter(q => q.isCorrect).length;
+                const totalCount = quizState.length;
+                const incorrectCount = totalCount - correctCount;
+
+                renderResultsChart(correctCount, incorrectCount);
+                renderTimeChart(quizState);
+            }
+        }
+
+        function toggleTheme() {
+            currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            applyTheme(currentTheme);
+            // Reapply option styles to ensure hover class is correct
+            if (currentQuestionIndex < filteredQuestions.length && !views.quiz.classList.contains('hidden')) {
+                 loadQuestion(); 
+            }
+        }
+
+
+        // --- QUIZ LOGIC (Modified to respect theme for options) ---
+
+        function loadQuestion() {
+            const currentQuestion = filteredQuestions[currentQuestionIndex];
+            const config = themeMap[currentTheme];
+            
+            // 1. Update Counter
+            questionCounter.textContent = `Question ${currentQuestionIndex + 1} / ${filteredQuestions.length}`;
+            
+            // 2. Set Question Text
+            questionText.textContent = currentQuestion.question;
+
+            // 3. Render Options
+            optionsContainer.innerHTML = '';
+            currentQuestion.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                
+                // Dynamic Option Classes based on current theme
+                const defaultClasses = `option-button w-full text-left p-4 rounded-xl font-medium shadow-md hover:shadow-lg theme-element`;
+                button.className = `${defaultClasses} ${config.optionBg} ${config.optionBorder} ${config.optionText} ${config.optionHover}`;
+                button.onclick = () => selectOption(button, option);
+                optionsContainer.appendChild(button);
+            });
+
+            // 4. Reset Next button
+            nextButton.textContent = 'Next Question';
+            nextButton.onclick = () => handleAnswer(null);
+            nextButton.disabled = true;
+            nextButton.classList.remove('bg-indigo-600', 'hover:bg-indigo-500');
+            nextButton.classList.add('bg-gray-600');
+            
+            // 5. Start Timer
+            startTimer();
+        }
+
+        function selectOption(selectedButton, selectedAnswer) {
+            const config = themeMap[currentTheme];
+            // Highlight selected button and disable others
+            document.querySelectorAll('.option-button').forEach(btn => {
+                btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-xl', 'border-indigo-600');
+                btn.classList.add(config.optionBg, config.optionText, config.optionBorder); 
+                btn.disabled = true; 
+            });
+
+            // Add selected look (vibrant indigo)
+            selectedButton.classList.add('bg-indigo-600', 'text-white', 'shadow-xl', 'border-indigo-600');
+            selectedButton.classList.remove(config.optionBg, config.optionText, config.optionHover, config.optionBorder); 
+
+            // Set up next button
+            nextButton.textContent = currentQuestionIndex === filteredQuestions.length - 1 ? 'Submit Quiz' : 'Next Question';
+            nextButton.onclick = () => handleAnswer(selectedAnswer);
+            nextButton.disabled = false;
+            nextButton.classList.replace('bg-gray-600', 'bg-indigo-600');
+            nextButton.classList.add('hover:bg-indigo-500');
+        }
+
+        function handleAnswer(selectedAnswer, timedOut = false) {
+            clearInterval(timerInterval);
+
+            const currentQuestion = filteredQuestions[currentQuestionIndex];
+            const endTime = Date.now();
+            const timeElapsed = timedOut ? TIME_PER_QUESTION : Math.floor((endTime - startTime) / 1000);
+            const finalAnswer = selectedAnswer || null;
+            const isCorrect = finalAnswer !== null && finalAnswer === currentQuestion.answer;
+
+            quizState.push({
+                questionId: currentQuestion.id,
+                questionNumber: currentQuestionIndex + 1,
+                selectedAnswer: finalAnswer,
+                correctAnswer: currentQuestion.answer,
+                timeSpent: timeElapsed,
+                isCorrect: isCorrect
+            });
+
+            document.querySelectorAll('.option-button').forEach(btn => {
+                btn.disabled = true;
+                btn.classList.remove(themeMap[currentTheme].optionHover);
+
+                if (btn.textContent === currentQuestion.answer) {
+                    btn.classList.add('bg-green-700', 'text-white', 'border-green-500', 'shadow-2xl');
+                    btn.classList.remove(themeMap[currentTheme].optionBg, themeMap[currentTheme].optionText, themeMap[currentTheme].optionBorder, 'bg-indigo-600');
+                } else if (btn.classList.contains('bg-indigo-600')) {
+                    btn.classList.add('bg-red-700', 'text-white', 'border-red-500', 'shadow-2xl');
+                    btn.classList.remove(themeMap[currentTheme].optionBg, themeMap[currentTheme].optionText, themeMap[currentTheme].optionBorder);
+                } else {
+                    btn.classList.add('opacity-40');
+                }
+            });
+            
+            const delay = timedOut ? 0 : 1500; 
+
+            setTimeout(() => {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < filteredQuestions.length) {
+                    loadQuestion();
+                } else {
+                    endQuiz();
+                }
+            }, delay);
+        }
+
+        // --- RESULTS AND ANALYSIS (Updated to use dynamic theme config) ---
+
+        function endQuiz() {
+            setView('results');
+            
+            const correctCount = quizState.filter(q => q.isCorrect).length;
+            const totalCount = quizState.length;
+            const incorrectCount = totalCount - correctCount;
+            const percentageCorrect = totalCount > 0 ? (correctCount / totalCount) * 100 : 0;
+
+            document.getElementById('correct-count').textContent = correctCount;
+            document.getElementById('incorrect-count').textContent = incorrectCount;
+            
+            const textClass = themeMap[currentTheme].containerText;
+
+            if (percentageCorrect >= 80) {
+                finalScoreMessage.textContent = "🏆 Outstanding Performance! You aced it.";
+                finalScoreMessage.className = `text-xl font-semibold mb-6 text-green-400 theme-element`;
+            } else if (percentageCorrect >= 50) {
+                finalScoreMessage.textContent = "Great Job! Solid performance.";
+                finalScoreMessage.className = `text-xl font-semibold mb-6 text-orange-400 theme-element`;
+            } else {
+                finalScoreMessage.textContent = "Good attempt! Keep practicing.";
+                finalScoreMessage.className = `text-xl font-semibold mb-6 text-red-400 theme-element`;
+            }
+            
+            renderResultsChart(correctCount, incorrectCount);
+            renderTimeChart(quizState);
+        }
+        
+        let performanceChartInstance;
+        let timeChartInstance;
+
+        function renderResultsChart(correct, incorrect) {
+            if (performanceChartInstance) {
+                performanceChartInstance.destroy();
+            }
+            
+            const config = themeMap[currentTheme];
+            const ctx = document.getElementById('performance-chart').getContext('2d');
+            
+            performanceChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Correct', 'Incorrect'],
+                    datasets: [{
+                        data: [correct, incorrect],
+                        backgroundColor: ['#4ade80', '#f87171'], // green-400, red-400
+                        hoverOffset: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { 
+                            position: 'top', 
+                            labels: { 
+                                font: { size: 14 },
+                                color: config.chartText
+                            } 
+                        },
+                        title: { display: false }
+                    },
+                    backgroundColor: 'transparent'
+                }
+            });
+        }
+        
+        function renderTimeChart(results) {
+            if (timeChartInstance) {
+                timeChartInstance.destroy();
+            }
+            
+            const labels = results.map(q => `Q${q.questionNumber}`);
+            const timeData = results.map(q => q.timeSpent);
+            const config = themeMap[currentTheme];
+
+            const ctx = document.getElementById('time-chart').getContext('2d');
+            
+            timeChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Time Spent (seconds)',
+                        data: timeData,
+                        backgroundColor: timeData.map(time => {
+                            if (time <= 5) return '#4ade80'; 
+                            if (time <= 10) return '#fcd34d'; 
+                            return '#f87171'; 
+                        }),
+                        borderColor: config.chartText,
+                        borderWidth: 1.5,
+                        borderRadius: 5,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: { display: true, text: 'Time (s)', font: { size: 14, weight: 'bold', color: config.chartText } },
+                            grid: { color: config.chartGrid },
+                            ticks: { color: config.chartText }
+                        },
+                        x: {
+                            title: { display: true, text: 'Question Number', font: { size: 14, weight: 'bold', color: config.chartText } },
+                            grid: { color: config.chartGrid },
+                            ticks: { color: config.chartText }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    backgroundColor: 'transparent'
+                }
+            });
+        }
+
+        // --- GENERAL APP FLOW (Unchanged) ---
+        function setView(viewName) {
+            Object.values(views).forEach(view => view.classList.add('hidden'));
+            views[viewName].classList.remove('hidden');
+        }
+
+        function startQuiz() {
+            const selectedCategory = categorySelect.value;
+            const selectedDifficulty = difficultySelect.value;
+
+            filteredQuestions = ALL_QUESTIONS.filter(q => {
+                const categoryMatch = selectedCategory === 'all' || q.category === selectedCategory;
+                const difficultyMatch = selectedDifficulty === 'all' || q.difficulty === selectedDifficulty;
+                return categoryMatch && difficultyMatch;
+            });
+
+            if (filteredQuestions.length === 0) {
+                const appContainer = document.getElementById('app-container');
+                const errorMessage = document.createElement('div');
+                errorMessage.className = 'absolute inset-0 flex items-center justify-center bg-black bg-opacity-70 z-50 rounded-2xl';
+                errorMessage.innerHTML = `
+                    <div class="bg-gray-700 p-6 rounded-lg shadow-xl text-center">
+                        <p class="text-lg font-semibold text-red-400 mb-4">Quiz Error</p>
+                        <p class="text-gray-200">No questions match your criteria. Please select different options.</p>
+                        <button onclick="this.parentElement.parentElement.remove()" class="mt-4 bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-500">Close</button>
+                    </div>
+                `;
+                appContainer.appendChild(errorMessage);
+                return;
+            }
+
+            currentQuestionIndex = 0;
+            quizState = [];
+            setView('quiz');
+            loadQuestion();
+        }
+
+        function resetApp() {
+            filteredQuestions = [];
+            currentQuestionIndex = 0;
+            quizState = [];
+            clearInterval(timerInterval);
+            categorySelect.value = 'all';
+            difficultySelect.value = 'all';
+            setView('settings');
+        }
+
+        let startTime;
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timeRemaining = TIME_PER_QUESTION;
+            startTime = Date.now();
+            timeDisplay.textContent = timeRemaining;
+            timerBarFill.style.width = '100%';
+            timerBarFill.classList.remove('bg-yellow-500', 'bg-green-500');
+            timerBarFill.classList.add('bg-red-500');
+
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                timeDisplay.textContent = timeRemaining;
+                
+                const percentage = (timeRemaining / TIME_PER_QUESTION) * 100;
+                timerBarFill.style.width = `${percentage}%`;
+
+                if (timeRemaining <= 5) {
+                    timerBarFill.classList.replace('bg-green-500', 'bg-red-500');
+                    timerBarFill.classList.replace('bg-yellow-500', 'bg-red-500');
+                } else if (timeRemaining <= 10) {
+                     timerBarFill.classList.replace('bg-red-500', 'bg-yellow-500');
+                     timerBarFill.classList.replace('bg-green-500', 'bg-yellow-500');
+                } else {
+                     timerBarFill.classList.replace('bg-red-500', 'bg-green-500');
+                     timerBarFill.classList.replace('bg-yellow-500', 'bg-green-500');
+                }
+
+
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    handleAnswer(null, true);
+                }
+            }, 1000);
+        }
+
+        // Initialize view and theme on load
+        window.onload = () => {
+             setView('settings');
+             // Ensures theme logic is applied initially for consistency
+             applyTheme(currentTheme); 
+        };
+    </script>
+</body>
+</html>
